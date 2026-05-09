@@ -2,6 +2,9 @@
 .env
 wordpress/wp-config.php
 
+# ── Database backups (keep the seed export, ignore future dumps) ──
+database/*.bak.sql
+
 # ── WordPress core (managed by Docker, not custom code) ──────
 wordpress/*.php
 wordpress/*.txt
@@ -19,6 +22,9 @@ wordpress/wp-content/plugins/*
 !wordpress/wp-content/plugins/ebeb-facebook-chat/
 wordpress/wp-content/themes/*
 !wordpress/wp-content/themes/ebeb-butcher-theme/
+
+# ── Claude Code local settings ───────────────────────────────
+.claude/
 
 # ── OS / editor noise ─────────────────────────────────────────
 .DS_Store
