@@ -1,0 +1,30 @@
+# ── Secrets ──────────────────────────────────────────────────
+.env
+wordpress/wp-config.php
+
+# ── WordPress core (managed by Docker, not custom code) ──────
+wordpress/*.php
+wordpress/*.txt
+wordpress/*.html
+wordpress/wp-admin/
+wordpress/wp-includes/
+wordpress/wp-content/index.php
+
+# ── User uploads ─────────────────────────────────────────────
+wordpress/wp-content/uploads/*
+!wordpress/wp-content/uploads/.htaccess
+
+# ── Third-party plugins & themes (not ours) ──────────────────
+wordpress/wp-content/plugins/*
+!wordpress/wp-content/plugins/ebeb-facebook-chat/
+wordpress/wp-content/themes/*
+!wordpress/wp-content/themes/ebeb-butcher-theme/
+
+# ── OS / editor noise ─────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

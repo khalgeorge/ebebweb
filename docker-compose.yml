@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: ebeb_wp_db
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    ports:
+      - "3307:3306"
+
+  wordpress:
+    image: wordpress:6.5-php8.2-apache
+    container_name: ebeb_wordpress
+    depends_on:
+      - db
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+      WORDPRESS_CONFIG_EXTRA: |
+        $$http_host = $$_SERVER['HTTP_HOST'] ?? 'localhost:8080';
+        $$proto = ( ! empty( $$_SERVER['HTTP_X_FORWARDED_PROTO'] ) ) ? $$_SERVER['HTTP_X_FORWARDED_PROTO'] : 'http';
+        define( 'WP_HOME',    $$proto . '://' . $$http_host );
+        define( 'WP_SITEURL', $$proto . '://' . $$http_host );
+    volumes:
+      - wp_data:/var/www/html
+      - ./wordpress/wp-content/themes/ebeb-butcher-theme:/var/www/html/wp-content/themes/ebeb-butcher-theme
+      - ./wordpress/wp-content/plugins/ebeb-facebook-chat:/var/www/html/wp-content/plugins/ebeb-facebook-chat
+
+volumes:
+  db_data:
+  wp_data:
