@@ -569,12 +569,17 @@ add_action( 'add_meta_boxes', 'ebeb_instructor_meta_box_register' );
 
 function ebeb_instructor_meta_box_render( $post ) {
     wp_nonce_field( 'ebeb_instructor_save', 'ebeb_instructor_nonce' );
+    $role = get_post_meta( $post->ID, '_instructor_role',           true );
     $spec = get_post_meta( $post->ID, '_instructor_specialization', true );
     ?>
     <p class="description" style="margin-bottom:12px;">
-        Set the instructor <strong>Name &amp; Title</strong> in the Title field above. Set the <strong>photo</strong> in the Featured Image panel.
+        Set the instructor <strong>Name</strong> in the Title field above. Set the <strong>photo</strong> in the Featured Image panel.
     </p>
     <table class="form-table">
+        <tr>
+            <th><label for="instructor_role">Job Role / Title</label></th>
+            <td><input type="text" id="instructor_role" name="instructor_role" value="<?php echo esc_attr( $role ); ?>" class="regular-text" placeholder="e.g. Lead Instructor — 15+ Years"></td>
+        </tr>
         <tr>
             <th><label for="instructor_specialization">Specialization</label></th>
             <td><input type="text" id="instructor_specialization" name="instructor_specialization" value="<?php echo esc_attr( $spec ); ?>" class="regular-text" placeholder="e.g. Carcass Breakdown & Yield Optimization"></td>
@@ -595,6 +600,9 @@ function ebeb_instructor_meta_box_save( $post_id ) {
     }
     if ( ! current_user_can( 'edit_post', $post_id ) ) {
         return;
+    }
+    if ( isset( $_POST['instructor_role'] ) ) {
+        update_post_meta( $post_id, '_instructor_role', sanitize_text_field( wp_unslash( $_POST['instructor_role'] ) ) );
     }
     if ( isset( $_POST['instructor_specialization'] ) ) {
         update_post_meta( $post_id, '_instructor_specialization', sanitize_text_field( wp_unslash( $_POST['instructor_specialization'] ) ) );
@@ -1264,14 +1272,11 @@ function ebeb_register_about_acf_fields() {
             array( 'key' => 'field_ab_fac2i',  'name' => 'ebeb_about_fac2_img',   'label' => 'Facility 2 Image',   'type' => 'image', 'return_format' => 'array' ),
             array( 'key' => 'field_ab_fac2c',  'name' => 'ebeb_about_fac2_cap',   'label' => 'Facility 2 Caption', 'type' => 'text',  'default_value' => 'Cold Room Operations' ),
 
-            array( 'key' => 'field_ab_tab_lead',   'label' => 'Leadership',        'type' => 'tab' ),
-            array( 'key' => 'field_ab_lead_st', 'name' => 'ebeb_about_lead_section_title', 'label' => 'Section Title',    'type' => 'text',     'default_value' => 'Leadership & Instructor Excellence' ),
-            array( 'key' => 'field_ab_l1t',     'name' => 'ebeb_about_lead1_title',         'label' => 'Leader 1 Title',   'type' => 'text',     'default_value' => 'Academic Lead' ),
-            array( 'key' => 'field_ab_l1d',     'name' => 'ebeb_about_lead1_desc',           'label' => 'Leader 1 Desc',    'type' => 'textarea', 'default_value' => 'Oversees curriculum quality, practical standards, and graduate outcomes.' ),
-            array( 'key' => 'field_ab_l2t',     'name' => 'ebeb_about_lead2_title',          'label' => 'Leader 2 Title',   'type' => 'text',     'default_value' => 'Operations Director' ),
-            array( 'key' => 'field_ab_l2d',     'name' => 'ebeb_about_lead2_desc',           'label' => 'Leader 2 Desc',    'type' => 'textarea', 'default_value' => 'Ensures training workflows mirror real production and retail environments.' ),
-            array( 'key' => 'field_ab_l3t',     'name' => 'ebeb_about_lead3_title',          'label' => 'Leader 3 Title',   'type' => 'text',     'default_value' => 'Compliance Supervisor' ),
-            array( 'key' => 'field_ab_l3d',     'name' => 'ebeb_about_lead3_desc',           'label' => 'Leader 3 Desc',    'type' => 'textarea', 'default_value' => 'Drives safety, sanitation, and quality assurance across all modules.' ),
+            array( 'key' => 'field_ab_tab_lead',   'label' => 'Team',              'type' => 'tab' ),
+            array( 'key' => 'field_ab_team_ey', 'name' => 'ebeb_about_team_eyebrow',          'label' => 'Eyebrow',          'type' => 'text',     'default_value' => 'OUR TEAM' ),
+            array( 'key' => 'field_ab_lead_st', 'name' => 'ebeb_about_lead_section_title',    'label' => 'Section Title',    'type' => 'text',     'default_value' => 'Meet the Instructors' ),
+            array( 'key' => 'field_ab_team_in', 'name' => 'ebeb_about_team_intro',            'label' => 'Intro Text',       'type' => 'textarea', 'default_value' => 'Industry veterans with real-world experience in retail butchery, carcass processing, and food safety compliance.' ),
+            array( 'key' => 'field_ab_team_note', 'label' => 'Team members are managed via WP Admin → Instructors', 'type' => 'message', 'message' => 'Add or edit team members in <strong>WP Admin → Instructors</strong>. Each member supports: Title (name), Featured Image (photo), and the Instructor Details meta box (Role, Specialization). Use Menu Order to control display order.' ),
 
             array( 'key' => 'field_ab_tab_journey', 'label' => 'Journey',          'type' => 'tab' ),
             array( 'key' => 'field_ab_jour_st', 'name' => 'ebeb_about_journey_title', 'label' => 'Section Title',     'type' => 'text',     'default_value' => 'Our Journey' ),

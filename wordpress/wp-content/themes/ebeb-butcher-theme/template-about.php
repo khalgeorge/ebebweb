@@ -85,23 +85,72 @@ $fimg = function( $name, $fallback_svg ) {
 
 <section class="section alt">
   <div class="container">
-    <h2 class="reveal"><?php echo esc_html( $f( 'ebeb_about_lead_section_title', 'Leadership & Instructor Excellence' ) ); ?></h2>
+    <div class="section-header reveal" style="margin-bottom:2rem;">
+      <span class="eyebrow"><?php echo esc_html( $f( 'ebeb_about_team_eyebrow', 'OUR TEAM' ) ); ?></span>
+      <h2><?php echo esc_html( $f( 'ebeb_about_lead_section_title', 'Meet the Instructors' ) ); ?></h2>
+      <p class="section-intro"><?php echo esc_html( $f( 'ebeb_about_team_intro', 'Industry veterans with real-world experience in retail butchery, carcass processing, and food safety compliance.' ) ); ?></p>
+    </div>
+
     <div class="grid-3">
       <?php
-      $lead_defaults = array(
-          array( 'Academic Lead',        'Oversees curriculum quality, practical standards, and graduate outcomes.' ),
-          array( 'Operations Director',  'Ensures training workflows mirror real production and retail environments.' ),
-          array( 'Compliance Supervisor','Drives safety, sanitation, and quality assurance across all modules.' ),
-      );
-      for ( $i = 1; $i <= 3; $i++ ) :
-          $d = $lead_defaults[ $i - 1 ];
+      $iq = new WP_Query( array(
+          'post_type'      => 'ebeb_instructor',
+          'posts_per_page' => -1,
+          'post_status'    => 'publish',
+          'orderby'        => 'menu_order',
+          'order'          => 'ASC',
+      ) );
+
+      if ( $iq->have_posts() ) :
+          while ( $iq->have_posts() ) : $iq->the_post();
+              $iid   = get_the_ID();
+              $spec  = get_post_meta( $iid, '_instructor_specialization', true );
+              $role  = get_post_meta( $iid, '_instructor_role', true );
+              $thumb = has_post_thumbnail() ? get_the_post_thumbnail_url( $iid, 'medium' ) : '';
       ?>
-        <article class="card reveal">
-          <h3><?php echo esc_html( $f( 'ebeb_about_lead' . $i . '_title', $d[0] ) ); ?></h3>
-          <p class="small"><?php echo esc_html( $f( 'ebeb_about_lead' . $i . '_desc', $d[1] ) ); ?></p>
-        </article>
-      <?php endfor; ?>
+          <article class="card team-card reveal" style="text-align:center;">
+            <?php if ( $thumb ) : ?>
+            <div class="team-photo" style="width:100px;height:100px;border-radius:50%;overflow:hidden;margin:0 auto 1rem;border:3px solid rgba(255,90,31,0.4);">
+              <img src="<?php echo esc_url( $thumb ); ?>" alt="<?php the_title_attribute(); ?>" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <?php else : ?>
+            <div class="team-photo" style="width:100px;height:100px;border-radius:50%;background:var(--gradient-accent);display:grid;place-items:center;margin:0 auto 1rem;font-size:2rem;font-weight:800;color:#fff;">
+              <?php echo esc_html( mb_substr( get_the_title(), 0, 1 ) ); ?>
+            </div>
+            <?php endif; ?>
+            <h3 style="margin:0 0 0.25rem;"><?php the_title(); ?></h3>
+            <?php if ( $role ) : ?>
+            <p class="small" style="color:var(--accent-orange);font-weight:600;margin:0 0 0.4rem;"><?php echo esc_html( $role ); ?></p>
+            <?php endif; ?>
+            <?php if ( $spec ) : ?>
+            <p class="small" style="margin:0;"><?php echo esc_html( $spec ); ?></p>
+            <?php endif; ?>
+          </article>
+      <?php
+          endwhile;
+          wp_reset_postdata();
+      else :
+          $team_defaults = array(
+              array( 'Academic Lead',         'Curriculum & Standards',    'Oversees curriculum quality, practical standards, and graduate outcomes.' ),
+              array( 'Operations Director',   'Training Operations',       'Ensures training workflows mirror real production and retail environments.' ),
+              array( 'Compliance Supervisor', 'Safety & Quality',          'Drives safety, sanitation, and quality assurance across all modules.' ),
+          );
+          foreach ( $team_defaults as $m ) :
+      ?>
+          <article class="card team-card reveal" style="text-align:center;">
+            <div class="team-photo" style="width:100px;height:100px;border-radius:50%;background:var(--gradient-accent);display:grid;place-items:center;margin:0 auto 1rem;font-size:2rem;font-weight:800;color:#fff;">
+              <?php echo esc_html( mb_substr( $m[0], 0, 1 ) ); ?>
+            </div>
+            <h3 style="margin:0 0 0.25rem;"><?php echo esc_html( $m[0] ); ?></h3>
+            <p class="small" style="color:var(--accent-orange);font-weight:600;margin:0 0 0.4rem;"><?php echo esc_html( $m[1] ); ?></p>
+            <p class="small" style="margin:0;"><?php echo esc_html( $m[2] ); ?></p>
+          </article>
+      <?php endforeach; endif; ?>
     </div>
+
+    <p class="reveal" style="text-align:center;margin-top:2rem;">
+      <a class="btn btn-outline" href="<?php echo esc_url( home_url( '/admissions' ) ); ?>">Train Under Our Instructors</a>
+    </p>
   </div>
 </section>
 
